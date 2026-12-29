@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retry schedule planner and JS toolkit | agentictoolkit</title>
+<meta name="description" content="See how long your retries can take, then copy the matching code. Includes a small JavaScript module with no dependencies.">
+<link rel="canonical" href="https://agentictoolkit.github.io/">
+<meta property="og:title" content="Retry schedule planner and JS toolkit">
+<meta property="og:description" content="See how long your retries can take, then copy the matching code. Includes a small JavaScript module with no dependencies.">
+<meta property="og:url" content="https://agentictoolkit.github.io/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b5d49'/%3E%3Cpath d='M5 9h8M5 16h14M5 23h22' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Plan your retries</h1><a href="toolkit.js" download>Download toolkit.js</a></header>
+<main>
+<section aria-label="Retry planner">
+<form id="settings">
+<div><label for="retries">Retries</label><input id="retries" type="number" min="0" max="12" value="4"></div>
+<div><label for="base">First wait, ms</label><input id="base" type="number" min="0" value="1000"></div>
+<div><label for="factor">Multiplier</label><input id="factor" type="number" min="1" max="10" step="any" value="2"></div>
+<div><label for="max">Longest wait, ms</label><input id="max" type="number" min="0" value="30000"></div>
+<div><label for="timeout">Timeout per try, ms</label><input id="timeout" type="number" min="1" value="5000"></div>
+<div><label for="jitter">Random spread</label><select id="jitter"><option value="full">Full, from 0</option><option value="equal">Half, from 50%</option><option value="none">None, exact</option></select></div>
+</form>
+<p id="error" class="err" role="alert"></p>
+<div id="out">
+<p class="sum" id="sum" role="status"></p>
+<div class="legend"><span><i class="k try"></i>Try, until it times out</span><span><i class="k wait"></i>Wait, at its longest</span></div>
+<div id="chart"></div>
+<div id="tip" hidden></div>
+<details><summary>Show as a table</summary><div class="scroll"><table><thead><tr><th scope="col">Try</th><th scope="col">Starts, earliest</th><th scope="col">Starts, latest</th><th scope="col">Wait after it fails</th></tr></thead><tbody id="rows"></tbody></table></div></details>
+<div class="codehead"><h2>Code for this schedule</h2><button type="button" id="copy">Copy code</button></div>
+<pre id="code" tabindex="0" aria-label="Code for this schedule"></pre>
+</div>
+</section>
+<section>
+<h2>Trim a chat to a token budget</h2>
+<p>Drops the oldest messages first. It keeps system messages, and never leaves a tool result without the call before it.</p>
+<div class="two">
+<div><label for="msgs">Messages, as a JSON list</label><textarea id="msgs" rows="11" spellcheck="false"></textarea><label for="budget">Budget in tokens</label><input id="budget" type="number" min="0" value="60"></div>
+<div aria-live="polite"><p id="tsum" class="sum"></p><ol id="kept"></ol></div>
+</div>
+<p class="soft">Token counts here are estimates: 4 plain characters per token, plus 4 per message. Your model's own counter will differ, and you can pass it in as <code>countTokens</code>.</p>
+</section>
+<section>
+<h2>What's in the module</h2>
+<p>Put <code>toolkit.js</code> in your project and import what you need. It runs in modern browsers and Node 20 or later.</p>
+<dl>
+<dt>retry(fn, options)</dt><dd>Calls <code>fn</code> again after a failure, with growing waits. Stops early if <code>shouldRetry</code> returns false or the <code>signal</code> aborts.</dd>
+<dt>withTimeout(fn, ms)</dt><dd>Rejects with <code>TimeoutError</code> when time is up, and aborts the signal it gave to <code>fn</code>.</dd>
+<dt>limit(max)</dt><dd>Returns <code>run(fn)</code>. No more than <code>max</code> run at once, and the rest wait in order.</dd>
+<dt>trimMessages(messages, budget)</dt><dd>Returns the messages to keep, the token count, how many were dropped, and whether they fit.</dd>
+</dl>
+<pre tabindex="0" aria-label="Limit example">import { limit } from './toolkit.js';
+
+const run = limit(3);
+const pages = await Promise.all(urls.map((u) =&gt; run(() =&gt; fetch(u))));</pre>
+<p>Only retry calls that are safe to repeat. If a request can send mail or charge a card, use an idempotency key or don't retry it. If the server sends a <code>Retry-After</code> header, follow it: this module doesn't read it for you.</p>
+</section>
+</main>
+<footer><p>Open source under MIT. <a href="https://github.com/agentictoolkit/agentictoolkit.github.io">Code and issues on GitHub</a></p></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
