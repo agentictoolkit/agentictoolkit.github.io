@@ -11,8 +11,16 @@
 <meta property="og:url" content="https://agentictoolkit.github.io/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b5d49'/%3E%3Cpath d='M5 9h8M5 16h14M5 23h22' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="guide.css">
+<script src="guide.js" defer></script>
 </head>
 <body>
+<!-- guide:bar -->
+<div class="gd-bar" role="navigation" aria-label="About this site">
+<p><strong>agentictoolkit</strong> <span>See how long your retries can take, then copy the code that runs them.</span></p>
+<div><button type="button" data-goto="gd-what">What it is</button><button type="button" data-goto="gd-how">How it works</button><button type="button" data-goto="gd-examples">Examples</button><button type="button" data-goto="gd-questions">Questions</button><a href="https://github.com/agentictoolkit/agentictoolkit.github.io">GitHub</a></div>
+</div>
+<!-- /guide:bar -->
 <header><h1>Plan your retries</h1><a href="toolkit.js" download>Download toolkit.js</a></header>
 <main>
 <section aria-label="Retry planner">
@@ -60,6 +68,38 @@ const pages = await Promise.all(urls.map((u) =&gt; run(() =&gt; fetch(u))));</pr
 <p>Only retry calls that are safe to repeat. If a request can send mail or charge a card, use an idempotency key or don't retry it. If the server sends a <code>Retry-After</code> header, follow it: this module doesn't read it for you.</p>
 </section>
 </main>
+<!-- guide -->
+<div class="gd" role="region" aria-label="Guide">
+<div class="gd-sec" id="gd-what" tabindex="-1"><h2>What is a retry plan?</h2><div>
+<p class="gd-lead">When a program calls a model or an online service, the call sometimes fails for a moment. Trying again usually works, but trying again instantly, from many computers at once, can keep a struggling service down. A retry plan says how many times to try and how long to wait in between.</p>
+<p>This page draws that plan as a timeline, so you can see the longest time a user might wait before you give up. It also gives you <code>toolkit.js</code>, a small module with no dependencies that carries out the plan in your own code.</p>
+<h3>Who it’s for</h3>
+<ul><li>Developers calling AI models or web APIs</li><li>Anyone choosing timeouts and unsure of the total</li><li>Projects that want four helpers without a package</li></ul></div></div>
+<div class="gd-sec" id="gd-how" tabindex="-1"><h2>How it works</h2>
+<ol><li><h3>Set tries and waits</h3><p>Choose the number of retries, the first wait and how much each wait grows.</p></li>
+<li><h3>Set a timeout</h3><p>This is how long a single try may run before it is stopped.</p></li>
+<li><h3>Add random spread</h3><p>Jitter makes each caller wait a slightly different time, so they don’t all return at once.</p></li>
+<li><h3>Copy the code</h3><p>The snippet uses your numbers. Put <code>toolkit.js</code> beside it and import what you need.</p></li></ol></div>
+<div class="gd-sec" id="gd-examples" tabindex="-1"><h2>Examples</h2><div class="gd-exs">
+<div class="gd-ex"><h3>Four retries, doubling the wait</h3><p class="gd-l">You enter</p><pre tabindex="0">Retries 4, first wait 1,000 ms
+Multiplier 2, timeout 5,000 ms
+Random spread: full</pre><p class="gd-l">You get</p><pre class="gd-out" tabindex="0">Giving up takes 25 to 40 seconds over 5 tries.
+Longest waits: 1 s, 2 s, 4 s, 8 s</pre><p>Five tries of 5 seconds is 25 seconds. The waits add up to 15 more.</p></div>
+<div class="gd-ex"><h3>Fitting a chat into a budget</h3><p class="gd-l">You enter</p><pre tabindex="0">System message
+A 200-character user message
+“What next?”
+Budget: 40 tokens</pre><p class="gd-l">You get</p><pre class="gd-out" tabindex="0">Kept: the system message and “What next?”
+Dropped: 1 older message
+Estimated size: 18 tokens</pre><p>The oldest message goes first. System messages stay.</p></div></div></div>
+<div class="gd-sec" id="gd-questions" tabindex="-1"><h2>Questions</h2><div>
+<h3>Which errors should I retry?</h3>
+<p>Temporary ones, such as a timeout, a 429 or a 503. Don’t retry a bad request or a wrong password, since the answer won’t change. Use <code>shouldRetry</code> to decide.</p>
+<h3>Is it safe to retry anything?</h3>
+<p>No. If a call sends a payment or an email, a repeat could do it twice. Only retry calls that are safe to repeat.</p>
+<h3>Does it respect Retry-After?</h3>
+<p>Not by itself. If the service sends that header, read it in your own code and wait at least that long.</p></div></div>
+</div>
+<!-- /guide -->
 <footer><p>Open source under MIT. <a href="https://github.com/agentictoolkit/agentictoolkit.github.io">Code and issues on GitHub</a></p></footer>
 <script type="module" src="app.js"></script>
 </body>
